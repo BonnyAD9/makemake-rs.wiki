@@ -8,7 +8,15 @@ Single variable is single block. Variable names can contain almost any character
 the following characters can be alphanumeric. You should not use any other characters in the names of variables because when new features
 are added, the characters may get other meaning.
 
-naming conventions:
+### Internal variables
+- `_<OS>`: variable defined based on the os, possible variables:
+    - `_LINUX`
+    - `_WINDOWS`
+    - `_MACOS`
+    - `_FREEBSD`
+- `_`: always not defined
+
+### naming conventions:
 - normal variables use the snake case: `variable_name`
 - variables that should not be edited from the CLI start with underscore: `_variable_name`
 - all internal variables will be uppercase snake case: `_VARIABLE_NAME`
@@ -79,6 +87,7 @@ or object with more information. The action may be one of the follwing values:
 If the value is object it can have any or none of the folowing fields:
 - `action`: the same action enum as above
 - `name`: how the file will be named (without path), can contain expressions
+    - if the name is empty or the expressions expand to empty string, the file is ignored
 
 ## vars
 Dictionary of variable names and their values. The values (and names) cannot contain expressions.
