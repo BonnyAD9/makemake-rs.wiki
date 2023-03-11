@@ -124,3 +124,5 @@ When you now load the template as
 makemake hello-makemake -Dargs
 ```
 The main will take arguments, but when you call it wihtout the `-Dargs` it won't.
+
+If you want to know more see the section **The template format**
