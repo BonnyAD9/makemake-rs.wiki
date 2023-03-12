@@ -91,3 +91,6 @@ If the value is object it can have any or none of the folowing fields:
 
 ## vars
 Dictionary of variable names and their values. The values (and names) cannot contain expressions.
+
+# Examples
+You can see [BonnyAD9/makemake-templates](https://github.com/BonnyAD9/makemake-templates).
