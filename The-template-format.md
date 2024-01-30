@@ -121,6 +121,10 @@ If the value is object it can have any or none of the folowing fields:
 ## vars
 Dictionary of variable names and their values. The names cannot contain expressions, but the values can. For backwards compatibility this is
 a opt-in feature that you can enable by setting `expandVariables` in the `makemake.json` file to `true` (by default it is false).
+The expressions in variables are expanded only with global variables and variables from the CLI and `vars` are expanded before the global and
+CLI variables are mereged with `vars` so in the case of for example `rflags`, if `arflags` is defined in the CLI but `rflags` is not defined
+in the CLI, the value of `rflags` will be just expanded. In case that `rflags` is defined in the CLI, the value will be expanded but it will
+overwritten by the variable from the CLI, so the final value of `rflags` will be the one from the CLI.
 
 # Examples
 You can see [BonnyAD9/makemake-templates](https://github.com/BonnyAD9/makemake-templates).
