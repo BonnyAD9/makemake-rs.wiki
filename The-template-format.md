@@ -1,6 +1,13 @@
 # Expressions
-Expressions are enclosed in `${` and `}`. Expressions can contained variables, literals or the `?:` operator.
-Expressions are divided into 'blocks' that are than joined together.
+Expressions are enclosed in `${` and `}`. Expressions can contained variables, literals, parenthesis (`(` and `)`), the `?:` operator and the
+`==` operator. Expressions are divided into 'blocks' that are than joined together. Operator precedence table (lower precedence means that it
+is evaluated first):
+
+| precedence | operator | description   | asociativity  |
+|------------|----------|---------------|---------------|
+| 1          | ` `      | concatination | left to right |
+| 2          | ` == `   | equals        | left to right |
+| 3          | ` ? : `  | condition     | left to right |
 
 ## Variables
 Variables in expressions are expanded. For example if you have variable `name` defined as `main`, `${name}` will expand to `main`.
@@ -13,7 +20,9 @@ are added, the characters may get other meaning.
     - `_LINUX`
     - `_WINDOWS`
     - `_MACOS`
+    - `_IOS`
     - `_FREEBSD`
+- `_OS`: expands to the name of the operating system
 - `_`: always not defined
 
 ### naming conventions:
@@ -38,13 +47,32 @@ more escape sequences may be added.
 ## The ?: operator
 The `?:` operator is evaluated last - all blocks are joined before. It is used as: `${q ? t : f}` where `q`, `t` and `f` are any
 combinations of variables or literals. If any of the expressions are empty (e.g.: `${name ? ' ' name : }`) it is as if that expression
-was undefined variable - its expansion is empty string. If the length of valuated `q` is not zero the `t` is inserted, otherwise `f` is
+was undefined variable - its expansion is empty string. If `q` expands to something defined `t` is inserted, otherwise `f` is
 inserted. You can use multiple `?:` operators in single expression. They interpreted as follows: `:` belongs to the last `?` without a `:`.
-So if makemake would support brackets `${e1 ? e2 ? e3 : e4 : e5 ? e6 : e7}` would be interpreted as `${e1 ? (e2 ? e3 : e4) : (e5 ? e6 : e7)}`.
+So `${e1 ? e2 ? e3 : e4 : e5 ? e6 : e7}` would be interpreted as `${e1 ? (e2 ? e3 : e4) : (e5 ? e6 : e7)}`.
 
 ## The joining by example
 - `name` is `main` and `ext` is `.exe` => `${name ext}` evaluates to `main.exe`
 - `name` is `main` => `${name '.exe'}` evaluates to `main.exe`
+
+## The == operator
+Compares the two operands. The two operands must be same in every way: they both must be defined/undefined and they both must have the
+same value. If the two operands are equal, the expression expands to a defined value with value of one of the operands (the values are
+same so it doesn't matter which operand this is). If they are not equal the expression expands to undefined value with no value.
+
+### Examples
+```
+${'hi' == 'hi'} expands to 'hello'
+${'hi' == 'hi' ? 'true' : 'false'} expands to 'true'
+${'hi' == 'hi' == 'hi' ? 'true' : 'false'} expands to 'true'
+${'hi' == 'hello'} expands to _
+${'hi' == 'hello' ? 'true' : 'false'} expands to 'false'
+${'hi' == 'hello' == _ ? 'true' : 'false'} expands to 'true'
+${_ == _ == _ ? 'true' : 'false'} expands to 'false'
+```
+The last example may be confusing, the reason is: condition of the `?:` operator is `_ == _ == _` which is the same as `(_ == _) == _`,
+`_` and `_` are equal so `_ == _` expands to `''` (empty literal) but `''` and `_` are not equal so `'' == _` expands to `_` and so
+`_ == _ == _` expands to `_`.
 
 # makemake.json
 `makemake.json` is a configuration file for a template. It must be at the root of the template. If `makemake.json` is not present
@@ -52,6 +80,7 @@ the template is just copied. Everything in `makemake.json` is optional. Example 
 ```json
 {
     "$schema": "https://raw.githubusercontent.com/BonnyAD9/makemake-rs/master/useful_stuff/json-schema/makemake-schema.json",
+    "expandVariables": true,
     "files": {
         "makemake.json": "Ignore",
         "README.md": "Ignore",
@@ -68,8 +97,8 @@ the template is just copied. Everything in `makemake.json` is optional. Example 
     },
     "vars": {
         "cc": "cc",
-        "dflags": "-g -Wall -std=c17 -fsanitize=address",
-        "rflags": "-std=c17 -DNDEBUG -O3"
+        "dflags": "-g -Wall -std=c17 -fsanitize=address ${adflags}",
+        "rflags": "-std=c17 -DNDEBUG -O3 ${arflags}"
     }
 }
 ```
@@ -90,7 +119,8 @@ If the value is object it can have any or none of the folowing fields:
     - if the name is empty or the expressions expand to empty string, the file is ignored
 
 ## vars
-Dictionary of variable names and their values. The values (and names) cannot contain expressions.
+Dictionary of variable names and their values. The names cannot contain expressions, but the values can. For backwards compatibility this is
+a opt-in feature that you can enable by setting `expandVariables` in the `makemake.json` file to `true` (by default it is false).
 
 # Examples
 You can see [BonnyAD9/makemake-templates](https://github.com/BonnyAD9/makemake-templates).
