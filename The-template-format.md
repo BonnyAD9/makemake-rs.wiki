@@ -24,6 +24,7 @@ are added, the characters may get other meaning.
     - `_FREEBSD`
 - `_OS`: expands to the name of the operating system
 - `_`: always not defined
+- `_PDIR`: name of the directory in which the template is created.
 
 ### naming conventions:
 - normal variables use the snake case: `variable_name`
@@ -117,6 +118,9 @@ If the value is object it can have any or none of the folowing fields:
 - `action`: the same action enum as above
 - `name`: how the file will be named (without path), can contain expressions
     - if the name is empty or the expressions expand to empty string, the file is ignored
+
+## preCommand and postCommand
+They may be included to run the given command either before the template is copied or after.
 
 ## vars
 Dictionary of variable names and their values. The names cannot contain expressions, but the values can. For backwards compatibility this is
