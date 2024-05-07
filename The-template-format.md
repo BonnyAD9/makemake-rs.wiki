@@ -76,6 +76,9 @@ Compares the two operands. The two operands must be same in every way: they both
 same value. If the two operands are equal, the expression expands to a defined value with value of one of the operands (the values are
 same so it doesn't matter which operand this is). If they are not equal the expression expands to undefined value with no value.
 
+## Comments
+MakeMake doesn't have support for comments, but you can simulate them with conditions: `${'code here' (? 'comment here' :) 'code here'}`.
+
 ### Examples
 ```
 ${'hi' == 'hi'} expands to 'hello'
