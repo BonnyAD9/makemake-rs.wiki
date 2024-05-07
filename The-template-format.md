@@ -1,13 +1,28 @@
 # Expressions
-Expressions are enclosed in `${` and `}`. Expressions can contained variables, literals, parenthesis (`(` and `)`), the `?:` operator and the
-`==` operator. Expressions are divided into 'blocks' that are than joined together. Operator precedence table (lower precedence means that it
-is evaluated first):
+Expressions are enclosed in `${` and `}`. Expressions can contain builtin function calls, variables, literals, parenthesis (`(` and `)`), the conditional operators `?:` and `??` and the `==` operator. Expressions are divided into 'blocks' that are than joined together.
+
+The last expression in the file can optionally leave out the closing `}`. This can be used to avoid newline at the end of the expansion in editors that automatically add newline at the end of each file.
+
+Operator precedence table (lower precedence means that it is evaluated first):
 
 | precedence | operator | description   | asociativity  |
 |------------|----------|---------------|---------------|
 | 1          | ` `      | concatination | left to right |
 | 2          | ` == `   | equals        | left to right |
+| 3          | ` ?? `   | null check    | left to right |
 | 3          | ` ? : `  | condition     | left to right |
+
+## Functions
+Function calls start with the character `#` followed by the name of the function and arguments in parenthesis separated by commas. Arguments to the function may be one of the follwing:
+
+- **expression**: Any expression that expands to value.
+- **variable definition**: You can define or redefine any variable for the context of the function by using the syntax `<variable>=<expression>`.
+- **variable undefinition**: You can undefine any variable of the context of the function by using the syntax `-<variable>`
+
+### Builtin functions
+- `#include(<filename>)`: Expands to the contents of the file specified by the expression `filaname`. If the file doesn't exist, expands to undefined value (`_`).
+- `#make(<filename> [, <variable definition> | <variable undefinition> [, ...]])`: Expands to the contents of the file specified by the expression `filename`. It also expands expressions inside the file. You can define/redefine variables for the expressions inside the file. Expands to `_` if the file doesn't exist.
+- `#exists(<filename>)`: Expands to `''` if file exists, otherwise expands to `'_'`.
 
 ## Variables
 Variables in expressions are expanded. For example if you have variable `name` defined as `main`, `${name}` will expand to `main`.
